@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/LVGL-9.4-343839" alt="LVGL 9.4">
 </p>
 
-<p align="center"><a href="README.md">EN</a> | <b>RU</b> &nbsp;·&nbsp; <a href="https://github.com/shaposhnikoff/esp32-ukraine-alert-map/releases/latest">Скачать</a> &nbsp;·&nbsp; <a href="#быстрая-прошивка">Прошивка</a> &nbsp;·&nbsp; <a href="#настройка-при-сборке">Настройка</a> &nbsp;·&nbsp; <a href="#десктопный-симулятор">Симулятор</a> &nbsp;·&nbsp; <a href="docs/hardware-compatibility.md">Железо</a></p>
+<p align="center"><a href="README.md">EN</a> | <b>RU</b> | <a href="README.ua.md">UA</a> &nbsp;·&nbsp; <a href="https://github.com/shaposhnikoff/esp32-ukraine-alert-map/releases/latest">Скачать</a> &nbsp;·&nbsp; <a href="#быстрая-прошивка">Прошивка</a> &nbsp;·&nbsp; <a href="#настройка-при-сборке">Настройка</a> &nbsp;·&nbsp; <a href="#десктопный-симулятор">Симулятор</a> &nbsp;·&nbsp; <a href="docs/hardware-compatibility.md">Железо</a></p>
 
 ![Карта Киева и Киевской области на дисплее Waveshare](docs/screenshots/kyiv-hardware.jpg)
 

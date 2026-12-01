@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/LVGL-9.4-343839" alt="LVGL 9.4">
 </p>
 
-<p align="center"><b>EN</b> | <a href="README.ru.md">RU</a> &nbsp;·&nbsp; <a href="https://github.com/shaposhnikoff/esp32-ukraine-alert-map/releases/latest">Download</a> &nbsp;·&nbsp; <a href="#quick-flash">Flash</a> &nbsp;·&nbsp; <a href="#build-time-configuration">Configure</a> &nbsp;·&nbsp; <a href="#desktop-simulator">Simulator</a> &nbsp;·&nbsp; <a href="docs/hardware-compatibility.md">Hardware</a></p>
+<p align="center"><b>EN</b> | <a href="README.ru.md">RU</a> | <a href="README.ua.md">UA</a> &nbsp;·&nbsp; <a href="https://github.com/shaposhnikoff/esp32-ukraine-alert-map/releases/latest">Download</a> &nbsp;·&nbsp; <a href="#quick-flash">Flash</a> &nbsp;·&nbsp; <a href="#build-time-configuration">Configure</a> &nbsp;·&nbsp; <a href="#desktop-simulator">Simulator</a> &nbsp;·&nbsp; <a href="docs/hardware-compatibility.md">Hardware</a></p>
 
 ![Kyiv city and Kyiv oblast map on the Waveshare display](docs/screenshots/kyiv-hardware.jpg)
 
