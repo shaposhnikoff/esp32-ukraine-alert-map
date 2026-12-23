@@ -16,7 +16,7 @@ web/node_modules: web/package-lock.json
 	cd web && npm ci --no-audit --no-fund
 	touch web/node_modules
 web-site: web/node_modules
-	cd web && node build.mjs build-web
+	cd web && node build.mjs ../build-web
 test-web: web/node_modules
 	cd web && npm test
 web-serve:
