@@ -19,7 +19,7 @@ static esp_err_t write_register(i2c_master_dev_handle_t device, uint8_t reg, uin
     return i2c_master_transmit(device, bytes, sizeof(bytes), 100);
 }
 
-esp_err_t alerts_board_start(void)
+esp_err_t alerts_board_start(int brightness_percent)
 {
     const gpio_config_t buzzer_config = {
         .pin_bit_mask = 1ULL << buzzer_gpio,
@@ -109,7 +109,7 @@ esp_err_t alerts_board_start(void)
     const esp_lv_adapter_touch_config_t input = ESP_LV_ADAPTER_TOUCH_DEFAULT_CONFIG(display, touch);
     if (!esp_lv_adapter_register_touch(&input)) return ESP_ERR_NO_MEM;
     ESP_RETURN_ON_ERROR(esp_lv_adapter_start(), "board", "LVGL task");
-    const uint8_t dimming = (uint8_t)((100 - ALERTS_BRIGHTNESS) * 255 / 100);
+    const uint8_t dimming = (uint8_t)((100 - brightness_percent) * 255 / 100);
     return write_register(expander, 0x05, dimming);
 }
 

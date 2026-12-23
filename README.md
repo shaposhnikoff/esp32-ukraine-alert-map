@@ -119,6 +119,25 @@ contains the application, bootloader, partition table, initial OTA data, flash
 arguments, SHA-256 checksums and flashing instructions. Like the release, it has
 no Wi-Fi credentials or OTA endpoint.
 
+## Flash from the browser
+
+Open [https://shaposhnikoff.github.io/esp32-ukraine-alert-map/](https://shaposhnikoff.github.io/esp32-ukraine-alert-map/)
+in Chrome or Edge on a computer, connect the board over USB, fill in the Wi-Fi
+and alert-source settings and press the button. Nothing needs to be installed.
+
+The settings go from the page straight to the board, into a separate `config`
+partition. They are not sent anywhere, and the published firmware contains no
+passwords. Anyone with physical access to the board can read them from its flash.
+
+The page configures Wi-Fi, the primary and reserve alert sources, timezone,
+brightness, polling intervals, demo mode and an optional OTA URL. It is built by
+GitHub Actions on every push to `main` and is published after Pages is turned on
+once: **Settings → Pages → Source: GitHub Actions**. Every build also has a
+`web-flasher` artifact with the same page.
+
+To build the page yourself, run `make web` and `make web-serve` (needs Docker
+and Node.js 22).
+
 ## Build-time configuration
 
 Start from [`config/alerts.example.json`](config/alerts.example.json). Create

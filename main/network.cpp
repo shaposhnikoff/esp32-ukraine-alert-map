@@ -27,8 +27,15 @@ void on_event(void*, esp_event_base_t base, int32_t event, void*) {
     if (base == WIFI_EVENT && event == WIFI_EVENT_STA_DISCONNECTED) xEventGroupClearBits(network_events, connected_bit);
 }
 uint64_t now_ms() { return static_cast<uint64_t>(esp_timer_get_time() / 1000); }
+struct WorkerContext {
+    alerts::StateStore* store;
+    AlertsConfig config;
+};
+
 void worker(void* context) {
-    auto* store = static_cast<alerts::StateStore*>(context);
+    auto* ctx = static_cast<WorkerContext*>(context);
+    alerts::StateStore* store = ctx->store;
+    const AlertsConfig& config = ctx->config;
     const auto directory = alerts::parse_directory(alerts::geo::directory_json);
     if (!directory) {
         alerts::UiState state;
@@ -37,7 +44,7 @@ void worker(void* context) {
         vTaskDelete(nullptr);
         return;
     }
-    if (ALERTS_DEMO) {
+    if (config.demo) {
         alerts::UiState state;
         state.demo = true;
         state.connection = "Демонстраційний режим";
@@ -47,7 +54,7 @@ void worker(void* context) {
         vTaskDelete(nullptr);
         return;
     }
-    if (std::strlen(ALERTS_WIFI_SSID) == 0) {
+    if (config.wifi_ssid.empty()) {
         alerts::UiState state;
         state.connection = "Wi-Fi не задано у файлі збірки";
         store->publish(std::move(state));
@@ -68,14 +75,14 @@ void worker(void* context) {
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     wifi_config_t wifi{};
     static_assert(sizeof(wifi.sta.ssid) == 32 && sizeof(wifi.sta.password) == 64);
-    std::memcpy(wifi.sta.ssid, ALERTS_WIFI_SSID, std::strlen(ALERTS_WIFI_SSID));
-    std::memcpy(wifi.sta.password, ALERTS_WIFI_PASSWORD, std::strlen(ALERTS_WIFI_PASSWORD));
+    std::memcpy(wifi.sta.ssid, config.wifi_ssid.c_str(), config.wifi_ssid.size());
+    std::memcpy(wifi.sta.password, config.wifi_pass.c_str(), config.wifi_pass.size());
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi));
     ESP_ERROR_CHECK(esp_wifi_start());
     ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
     esp_sntp_config_t sntp = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
     ESP_ERROR_CHECK(esp_netif_sntp_init(&sntp));
-    alerts::Engine engine({ALERTS_PRIMARY_URL, ALERTS_RESERVE_URL, ALERTS_POLL_MS, ALERTS_STALE_MS},
+    alerts::Engine engine({config.primary_url, config.reserve_url, config.poll_ms, config.stale_ms},
                           directory.locations);
     alerts::KyivAlertSignal alert_signal(directory.locations);
     bool clock_ready = false;
@@ -98,7 +105,7 @@ void worker(void* context) {
         }
         if (const auto request = engine.request(now_ms())) {
             const char* provider = request->provider == alerts::Provider::primary ? "Tryvoha.online" : "UA Siren";
-            auto result = alerts_http_get(request->url);
+            auto result = alerts_http_get(request->url, config.timeout_ms);
             const bool http_ok = result.status == 200 && result.error.empty();
             if (!http_ok)
                 ESP_LOGW("alerts", "request failed provider=%s status=%d error=%s",
@@ -124,13 +131,14 @@ void worker(void* context) {
         }
         if (!ota_checked && engine.state(now_ms()).snapshot.available) {
             ota_checked = true;
-            alerts_check_ota(store);
+            alerts_check_ota(store, config);
         }
         vTaskDelay(pdMS_TO_TICKS(200));
     }
 }
 }
-void alerts_network_start(alerts::StateStore* store) {
-    if (xTaskCreate(worker, "alerts_network", 12288, store, 4, nullptr) != pdPASS)
+void alerts_network_start(alerts::StateStore* store, const AlertsConfig& config) {
+    auto* context = new WorkerContext{store, config};
+    if (xTaskCreate(worker, "alerts_network", 12288, context, 4, nullptr) != pdPASS)
         ESP_ERROR_CHECK(ESP_ERR_NO_MEM);
 }

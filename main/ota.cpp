@@ -10,19 +10,19 @@
 #include "freertos/task.h"
 #include <cstring>
 
-void alerts_check_ota(alerts::StateStore* store) {
-    if (std::strlen(ALERTS_OTA_URL) == 0) return;
+void alerts_check_ota(alerts::StateStore* store, const AlertsConfig& config) {
+    if (config.ota_url.empty()) return;
     auto state = store->read();
     state.connection = "Перевірка оновлення";
     store->publish(state);
     esp_http_client_config_t http{};
-    http.url = ALERTS_OTA_URL;
+    http.url = config.ota_url.c_str();
     http.crt_bundle_attach = esp_crt_bundle_attach;
-    http.timeout_ms = ALERTS_TIMEOUT_MS;
-    esp_https_ota_config_t config{};
-    config.http_config = &http;
+    http.timeout_ms = config.timeout_ms;
+    esp_https_ota_config_t ota_cfg{};
+    ota_cfg.http_config = &http;
     esp_https_ota_handle_t handle = nullptr;
-    esp_err_t result = esp_https_ota_begin(&config, &handle);
+    esp_err_t result = esp_https_ota_begin(&ota_cfg, &handle);
     if (result == ESP_OK) {
         esp_app_desc_t proposed{};
         result = esp_https_ota_get_img_desc(handle, &proposed);

@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "main.cpp" "board.c" "network.cpp" "http.cpp" "ota.cpp"
+    SRCS "main.cpp" "board.c" "network.cpp" "http.cpp" "ota.cpp" "runtime_config.cpp"
          "../src/model.cpp" "../src/primary.cpp" "../src/reserve.cpp"
          "../src/engine.cpp" "../src/demo.cpp" "../src/time.cpp"
          "../src/ui.cpp" "../src/ui_map.cpp" "../src/ui_details.cpp"

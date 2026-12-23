@@ -21,11 +21,11 @@ esp_err_t header(esp_http_client_event_t* event) {
     return ESP_OK;
 }
 }
-alerts::HttpResult alerts_http_get(const std::string& url) {
+alerts::HttpResult alerts_http_get(const std::string& url, int timeout_ms) {
     alerts::HttpResult result;
     esp_http_client_config_t config{};
     config.url = url.c_str();
-    config.timeout_ms = ALERTS_TIMEOUT_MS;
+    config.timeout_ms = timeout_ms;
     config.crt_bundle_attach = esp_crt_bundle_attach;
     config.user_agent = "UkraineAlerts/0.1 (ESP32-S3 7B)";
     config.event_handler = header;

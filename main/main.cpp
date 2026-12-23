@@ -19,14 +19,15 @@ void refresh(lv_timer_t*) {
 }
 }
 extern "C" void app_main(void) {
-    setenv("TZ", ALERTS_TIMEZONE, 1);
+    const AlertsConfig config = alerts_config_load();
+    setenv("TZ", config.timezone.c_str(), 1);
     tzset();
     ESP_ERROR_CHECK(nvs_flash_init());
-    ESP_ERROR_CHECK(alerts_board_start());
+    ESP_ERROR_CHECK(alerts_board_start(config.brightness));
     ESP_ERROR_CHECK(esp_lv_adapter_lock(-1));
     screen = std::make_unique<alerts::Screen>(lv_screen_active());
     lv_timer_create(refresh, 1000, nullptr);
     esp_lv_adapter_unlock();
     ESP_ERROR_CHECK(esp_ota_mark_app_valid_cancel_rollback());
-    alerts_network_start(&store);
+    alerts_network_start(&store, config);
 }
